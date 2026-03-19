@@ -1,0 +1,40 @@
+// src/modules/categories/categories.controller.ts
+import {
+    Controller, Get, Post, Put, Delete,
+    Body, Param, UseGuards, Request,
+} from '@nestjs/common';
+import { CategoriesService } from './categories.service';
+import { CreateCategoryDto } from './dto/create-category.dto';
+import { UpdateCategoryDto } from './dto/update-category.dto';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+
+@Controller('categories')
+@UseGuards(JwtAuthGuard)
+export class CategoriesController {
+    constructor(private readonly categoriesService: CategoriesService) { }
+
+    @Get()
+    findAll(@Request() req) {
+        return this.categoriesService.findAll(req.user.id);
+    }
+
+    @Get(':id')
+    findOne(@Param('id') id: string, @Request() req) {
+        return this.categoriesService.findOne(+id, req.user.id);
+    }
+
+    @Post()
+    create(@Body() dto: CreateCategoryDto, @Request() req) {
+        return this.categoriesService.create(req.user.id, dto);
+    }
+
+    @Put(':id')
+    update(@Param('id') id: string, @Body() dto: UpdateCategoryDto, @Request() req) {
+        return this.categoriesService.update(+id, req.user.id, dto);
+    }
+
+    @Delete(':id')
+    remove(@Param('id') id: string, @Request() req) {
+        return this.categoriesService.remove(+id, req.user.id);
+    }
+}
